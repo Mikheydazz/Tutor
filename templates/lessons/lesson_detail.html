@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{{ lesson.title }}
+{% endblock %}
+
+{% block content %}
+
+<div class="card mb-4">
+
+    <img
+        src="{{ lesson.image.url }}"
+        class="card-img-top"
+        style="height: 400px; object-fit: cover;">
+
+    <div class="card-body">
+
+        <h1>
+            {{ lesson.title }}
+        </h1>
+
+    </div>
+
+</div>
+
+{% if lesson.video_url %}
+
+<div class="card p-3 mb-4">
+
+    <div class="ratio ratio-16x9">
+
+        <iframe
+            src="{{ lesson.get_embed_url }}"
+            allowfullscreen
+            frameborder="0">
+        </iframe>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+<div class="card p-4 mb-4">
+
+    <h3 class="mb-3">
+
+        Материал урока
+
+    </h3>
+
+    <div>
+
+        <div class="rich-content">
+    {{ lesson.content|safe }}
+        </div>
+
+    </div>
+
+</div>
+
+{% if lesson.attachment %}
+
+<div class="card p-4">
+
+    <h4>
+
+        Файлы урока
+
+    </h4>
+
+    <a
+      href="{{ lesson.attachment.url }}"
+      class="btn btn-outline-dark mt-2">
+
+        Скачать файл
+
+    </a>
+
+</div>
+
+{% endif %}
+
+{% if request.user == lesson.course.teacher %}
+
+<div class="card p-4 mt-4">
+
+    <h3 class="mb-4">
+
+        Ученики курса
+
+    </h3>
+
+    <div class="row">
+
+        {% for student in lesson.course.students.all %}
+
+            <div class="col-lg-4 mb-3">
+
+                <div class="border rounded p-3">
+
+                    <h5>
+                        {{ student.username }}
+                    </h5>
+
+                    <a
+                      href="{% url 'add_grade' lesson.id student.id %}"
+                      class="btn btn-dark">
+
+                        Выставить оценку
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% if request.user.is_authenticated and request.user.is_student %}
+
+<div class="card p-4 mt-4">
+
+    <h4>Прогресс</h4>
+
+    {% if is_completed %}
+        <a href="{% url 'uncomplete_lesson' lesson.id %}"
+           class="btn btn-warning">
+            Отметить как непройденный
+        </a>
+    {% else %}
+        <a href="{% url 'complete_lesson' lesson.id %}"
+           class="btn btn-success">
+            Отметить как пройденный
+        </a>
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+{% endblock %}

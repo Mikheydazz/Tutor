@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Создание поста
+{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-8">
+
+        <div class="card p-4">
+
+            <h2 class="mb-4">
+
+                Новый анонс
+
+            </h2>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button
+                    class="btn btn-primary">
+
+                    Опубликовать
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Мои оценки
+{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-4">
+
+    Мои оценки
+
+</h1>
+
+<div class="card p-4">
+
+    <div class="table-responsive">
+
+        <table class="table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Курс</th>
+                    <th>Урок</th>
+                    <th>Оценка</th>
+                    <th>Комментарий</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for grade in grades %}
+
+                    <tr>
+
+                        <td>
+                            {{ grade.lesson.course.title }}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'lesson_detail' grade.lesson.id %}">
+                            {{ grade.lesson.title }}
+                            </a>
+                        </td>
+
+                        <td>
+
+                            {% if grade.score <= 2 %}
+                            <span class="badge bg-danger">
+
+                                {{ grade.score }}
+
+                            </span>
+
+                            {% elif grade.score <= 3 %}
+                            <span class="badge bg-warning">
+
+                                {{ grade.score }}
+
+                            </span>
+
+                            {% elif grade.score >= 4 %}
+                            <span class="badge bg-success">
+
+                                {{ grade.score }}
+
+                            </span>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ grade.comment }}
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="4">
+
+                            Оценок пока нет
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

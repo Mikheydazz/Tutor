@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-4">Dashboard</h1>
+
+<!-- ===== TEACHER ===== -->
+{% if role == "teacher" %}
+
+<div class="row mb-4">
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Курсы</h5>
+            <h2>{{ courses.count }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Ученики</h5>
+            <h2>{{ students_count }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Уроки</h5>
+            <h2>{{ lessons.count }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<h3 class="mb-3">Последние уроки</h3>
+
+<div class="row">
+
+    {% for lesson in lessons %}
+
+    <div class="col-md-4 mb-3">
+
+        <div class="card p-3">
+
+            <h5>{{ lesson.title }}</h5>
+            <p class="text-muted">{{ lesson.course.title }}</p>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<!-- ===== STUDENT ===== -->
+{% else %}
+
+<div class="row mb-4">
+
+    <div class="col-md-4">
+        <h3 class="mb-3">Мои курсы</h3>
+
+        <div class="row">
+
+            {% for item in courses_data %}
+
+            <div class="col-md-4 mb-3">
+
+                <div class="card p-3">
+
+                    <h5>{{ item.course.title }}</h5>
+
+                    <p class="text-muted">
+                        Прогресс: {{ item.progress }}%
+                    </p>
+
+                    <div class="progress-bar"
+                        data-progress="{{ item.progress }}">
+                    </div>
+
+                    <a href="{% url 'course_detail' item.course.id %}"
+                    class="btn btn-dark mt-3">
+
+                        Продолжить
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Оценки</h5>
+            <h2>{{ grades.count }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5>Ближайшие уроки</h5>
+            <h2>{{ upcoming_lessons.count }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<h3 class="mb-3">Последние оценки</h3>
+
+<div class="card p-3">
+
+    {% for grade in grades %}
+
+        <div class="d-flex justify-content-between border-bottom py-2">
+
+            <span>{{ grade.lesson.title }}</span>
+
+            <span class="badge bg-dark">{{ grade.score }}</span>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+<script>
+document.querySelectorAll('.progress-bar').forEach(bar => {
+    const value = bar.dataset.progress || 0;
+    bar.style.width = value + '%';
+});
+</script>
+{% endblock %}

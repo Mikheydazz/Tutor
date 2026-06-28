@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Расписание
+{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-4">
+
+    Предстоящие уроки
+
+</h1>
+
+<div class="row">
+
+    {% for lesson in upcoming_lessons %}
+
+        <div class="col-lg-4 mb-4">
+
+            <div class="card h-100">
+
+                <img
+                    src="{{ lesson.image.url }}"
+                    class="card-img-top course-image">
+
+                <div class="card-body">
+
+                    <h4>
+                        {{ lesson.title }}
+                    </h4>
+
+                    <p>
+                        {{ lesson.course.title }}
+                    </p>
+
+                    <p class="text-muted">
+
+                        {{ lesson.publish_at }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="alert alert-info">
+
+            Запланированных уроков нет
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

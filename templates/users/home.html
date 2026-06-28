@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Главная
+{% endblock %}
+
+{% block content %}
+
+<div class="text-center py-5">
+
+    <h1 class="display-4 fw-bold">
+        Онлайн платформа репетитора
+    </h1>
+
+    <p class="lead mt-3">
+        Курсы, уроки, оценки и расписание
+    </p>
+
+    <div class="mt-4">
+
+        <a href="{% url 'register' %}"
+           class="btn btn-primary btn-lg">
+
+            Регистрация
+
+        </a>
+
+        <a href="{% url 'login' %}"
+           class="btn btn-outline-dark btn-lg">
+
+            Вход
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
