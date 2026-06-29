@@ -13,6 +13,7 @@ urlpatterns = [
     path('grades/', include('grades.urls')),
     path('posts/', include('posts.urls')),
     path('schedule/', include('schedule_app.urls')),
+    path('chat/', include('chat.urls')),
     path('ckeditor/', include('ckeditor_uploader.urls')),
 ]
 

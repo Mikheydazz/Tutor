@@ -32,6 +32,8 @@ ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
 
+    'daphne',
+
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -46,9 +48,11 @@ INSTALLED_APPS = [
     'grades',
     'posts',
     'schedule_app',
+    'chat',
     
     'ckeditor',
     'ckeditor_uploader',
+    'channels',
 ]
 
 MIDDLEWARE = [
@@ -153,3 +157,14 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'profile'
 
 LOGOUT_REDIRECT_URL = 'login'
+
+# Чат
+ASGI_APPLICATION = 'config.asgi.application'
+
+CHANNEL_LAYERS = {
+
+    "default": {
+
+        "BACKEND": "channels.layers.InMemoryChannelLayer"
+    }
+}

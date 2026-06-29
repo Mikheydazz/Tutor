@@ -140,3 +140,23 @@ h1, h2, h3, h4 {
     max-width: 100%;
     border-radius: 12px;
 }
+
+.chat-box {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.message {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.message-content {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+.my_message{
+    background: #222222;
+}
