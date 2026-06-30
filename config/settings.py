@@ -25,14 +25,13 @@ SECRET_KEY = 'django-insecure-fy7(&bxt06tin512(319-b)f-zpse#k-1ny@!_da0b2qq1buq)
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ['Mikheydazz.pythonanywhere.com']
+ALLOWED_HOSTS = ['Mikheydazz.pythonanywhere.com', "127.0.0.1",
+    "localhost"]
 
 
 # Application definition
 
 INSTALLED_APPS = [
-
-    'daphne',
 
     'django.contrib.admin',
     'django.contrib.auth',
@@ -53,7 +52,6 @@ INSTALLED_APPS = [
     
     'ckeditor',
     'ckeditor_uploader',
-    'channels',
 ]
 
 MIDDLEWARE = [
@@ -161,12 +159,4 @@ LOGIN_REDIRECT_URL = 'profile'
 LOGOUT_REDIRECT_URL = 'login'
 
 # Чат
-ASGI_APPLICATION = 'config.asgi.application'
 
-CHANNEL_LAYERS = {
-
-    "default": {
-
-        "BACKEND": "channels.layers.InMemoryChannelLayer"
-    }
-}

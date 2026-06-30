@@ -23,7 +23,7 @@ def course_chat_view(request, course_id):
     if request.user != course.teacher and \
        request.user not in course.students.all():
 
-        return redirect('course_list')
+        return redirect('dashboard')
 
     messages = course.messages.select_related(
         'sender'
@@ -37,7 +37,9 @@ def course_chat_view(request, course_id):
 
         if form.is_valid():
 
-            message = form.save(commit=False)
+            message = form.save(
+                commit=False
+            )
 
             message.sender = request.user
             message.course = course

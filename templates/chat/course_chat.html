@@ -45,7 +45,7 @@
 
 </div>
 
-    <form id="chat-form">
+<form method="POST">
 
     {% csrf_token %}
 
@@ -58,72 +58,7 @@
     </button>
 
 </form>
-<script>
 
-const courseId = "{{ course.id }}";
-
-const chatBox = document.getElementById('chat-box');
-
-const chatSocket = new WebSocket(
-
-    'ws://'
-    + window.location.host
-    + '/ws/chat/'
-    + courseId
-    + '/'
-
-);
-
-chatSocket.onmessage = function(e) {
-
-    const data = JSON.parse(e.data);
-
-    chatBox.innerHTML += `
-
-        <div class="message mb-3">
-
-            <strong>${data.username}</strong>
-
-            <div class="message-content">
-
-                ${data.message}
-
-            </div>
-
-        </div>
-
-    `;
-
-    chatBox.scrollTop = chatBox.scrollHeight;
-};
-
-document.getElementById('chat-form')
-.addEventListener('submit', function(e) {
-
-    e.preventDefault();
-
-    const input = document.querySelector('#id_content');
-
-    const message = input.value.trim();
-
-    if (!message) return;
-
-    chatSocket.send(JSON.stringify({
-
-        message: message,
-        username: "{{ request.user.username }}"
-
-    }));
-
-    input.value = '';
-
-});
-
-window.onload = () => {
-    chatBox.scrollTop = chatBox.scrollHeight;
-};
-
-</script>
 
 </div>
 
