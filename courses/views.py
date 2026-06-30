@@ -72,6 +72,10 @@ def course_detail_view(request, pk):
     # Если publish_at = None (сразу опубликован), используем created_at
     lessons = course.lessons.all().order_by('-publish_at', '-created_at')
     
+    if request.user not in course.students:
+
+            return redirect('course_list')
+    
     return render(
         request,
         'courses/course_detail.html',
