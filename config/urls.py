@@ -14,7 +14,9 @@ urlpatterns = [
     path('posts/', include('posts.urls')),
     path('schedule/', include('schedule_app.urls')),
     path('chat/', include('chat.urls')),
+    path('core/', include('core.urls')),
     path('ckeditor/', include('ckeditor_uploader.urls')),
+    
 ]
 
 

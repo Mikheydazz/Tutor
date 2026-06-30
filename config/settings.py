@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'posts',
     'schedule_app',
     'chat',
+    'core',
     
     'ckeditor',
     'ckeditor_uploader',
