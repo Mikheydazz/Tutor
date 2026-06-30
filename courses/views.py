@@ -66,17 +66,18 @@ def create_course_view(request):
 
 @login_required
 def course_detail_view(request, pk):
-
-    course = get_object_or_404(
-        Course,
-        pk=pk
-    )
-
+    course = get_object_or_404(Course, pk=pk)
+    
+    # Сортируем уроки по дате публикации (новые первыми)
+    # Если publish_at = None (сразу опубликован), используем created_at
+    lessons = course.lessons.all().order_by('-publish_at', '-created_at')
+    
     return render(
         request,
         'courses/course_detail.html',
         {
-            'course': course
+            'course': course,
+            'lessons': lessons,  # <-- Передаем отсортированные уроки
         }
     )
 

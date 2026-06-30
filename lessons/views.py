@@ -8,43 +8,34 @@ from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 
 from courses.models import Course
-from .models import Lesson, LessonProgress
-from .forms import LessonForm
+from .models import Lesson, LessonProgress, HomeworkSubmission
+from .forms import LessonForm, HomeworkSubmissionForm
 
 
 @login_required
 def create_lesson_view(request, course_id):
-
-    course = get_object_or_404(
-        Course,
-        id=course_id
-    )
-
+    course = get_object_or_404(Course, id=course_id)
+    
     if request.user != course.teacher:
         return redirect('course_list')
-
+    
     form = LessonForm()
-
+    
     if request.method == 'POST':
-
-        form = LessonForm(
-            request.POST,
-            request.FILES
-        )
-
+        form = LessonForm(request.POST, request.FILES)
+        
         if form.is_valid():
-
             lesson = form.save(commit=False)
-
             lesson.course = course
-
+            
+            # Если publish_at не указан, устанавливаем текущее время
+            if not lesson.publish_at:
+                lesson.publish_at = timezone.now()
+            
             lesson.save()
-
-            return redirect(
-                'course_detail',
-                pk=course.id
-            )
-
+            
+            return redirect('course_detail', pk=course.id)
+    
     return render(
         request,
         'lessons/create_lesson.html',
@@ -68,6 +59,45 @@ def lesson_detail_view(request, pk):
         lesson=lesson,
         is_completed=True
     ).exists()
+    
+    submission = None
+    submission_form = None
+
+
+    if request.user.is_student():
+
+        submission = HomeworkSubmission.objects.filter(
+            lesson=lesson,
+            student=request.user
+        ).first()
+
+        if lesson.accept_homework:
+
+            submission_form = HomeworkSubmissionForm()
+
+
+            if request.method == "POST":
+
+                submission_form = HomeworkSubmissionForm(
+                    request.POST,
+                    request.FILES
+                )
+
+                if submission_form.is_valid():
+
+                    hw = submission_form.save(
+                        commit=False
+                    )
+
+                    hw.lesson = lesson
+                    hw.student = request.user
+
+                    hw.save()
+
+                    return redirect(
+                        'lesson_detail',
+                        pk=lesson.id
+                    )
 
     if not lesson.is_published():
 
@@ -81,6 +111,8 @@ def lesson_detail_view(request, pk):
         {
             'lesson': lesson,
             'is_completed': is_completed,
+            'submission':submission,
+            'submission_form':submission_form,
         }
     )
 
@@ -129,3 +161,4 @@ def uncomplete_lesson(request, pk):
     progress.save()
 
     return redirect('lesson_detail', pk=lesson.id)
+

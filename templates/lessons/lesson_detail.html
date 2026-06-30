@@ -145,4 +145,115 @@
 
 {% endif %}
 
+{% if lesson.accept_homework and request.user.is_student %}
+
+<div class="card mt-4 p-4">
+
+    <h4>
+
+        Домашнее задание
+
+    </h4>
+
+    {% if submission %}
+
+        <div class="alert alert-success">
+
+            Вы уже отправили файл
+
+            <br><br>
+
+            <a href="{{ submission.file.url }}"
+               class="btn btn-dark"
+               download>
+
+                Скачать мой файл
+
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <form method="POST"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {{ submission_form.as_p }}
+
+            <button class="btn btnprimary">
+
+                Загрузить файл
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+{% if request.user == lesson.course.teacher %}
+
+<div class="card mt-4 p-4">
+
+<h4>
+
+Работы учеников
+
+</h4>
+
+{% for work in lesson.submissions.all %}
+
+<div class="d-flex">
+    <div class="border rounded p-3 mb-3">
+
+<strong>
+
+{{ work.student.username }}
+
+</strong>
+
+<br>
+
+{{ work.submitted_at }}
+
+<br>
+
+<br>
+
+<a href="{{ work.file.url }}"
+class="btn btn-success">
+
+Скачать
+
+</a>
+
+</div>
+
+<div class="border rounded p-3 mb-3">
+    {{ work.comment }}
+</div>
+
+</div>
+
+
+
+{% empty %}
+
+<p>
+
+Работ пока нет
+
+</p>
+
+{% endfor %}
+
+</div>
+
+{% endif %}
+
 {% endblock %}

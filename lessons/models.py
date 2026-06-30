@@ -41,6 +41,11 @@ class Lesson(models.Model):
         blank=True,
         null=True
     )
+    
+    accept_homework = models.BooleanField(
+        default=False,
+        verbose_name='Принимать файлы от учеников'
+    )
 
     publish_at = models.DateTimeField(
         blank=True,
@@ -57,9 +62,18 @@ class Lesson(models.Model):
             return True
 
         return self.publish_at <= timezone.now()
+    
+    def save(self, *args, **kwargs):
+        # Если publish_at не указан, устанавливаем текущее время
+        if not self.publish_at:
+            self.publish_at = timezone.now()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.title
+    
+    class Meta:
+        ordering = ['-publish_at', '-created_at']
     
 
 class LessonProgress(models.Model):
@@ -85,3 +99,40 @@ class LessonProgress(models.Model):
 
     def __str__(self):
         return f"{self.student} - {self.lesson}"
+    
+    
+class HomeworkSubmission(models.Model):
+
+    lesson = models.ForeignKey(
+        Lesson,
+        on_delete=models.CASCADE,
+        related_name='submissions'
+    )
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE
+    )
+
+    file = models.FileField(
+        upload_to='homeworks/'
+    )
+
+    comment = models.TextField(
+        blank=True
+    )
+
+    submitted_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        unique_together = (
+            'lesson',
+            'student'
+        )
+
+    def __str__(self):
+        return f'{self.student} - {self.lesson}'
+    
+    
