@@ -63,9 +63,12 @@ def lesson_detail_view(request, pk):
     submission = None
     submission_form = None
 
-    if request.user not in lesson.course.students:
-
-            return redirect('course_list')
+    # Проверяем: пользователь либо учитель, либо студент
+    is_teacher = (request.user == lesson.course.teacher)
+    is_student = lesson.course.students.filter(id=request.user.id).exists()
+    
+    if not (is_teacher or is_student):
+        return redirect('course_list')
 
     if request.user.is_student():
 

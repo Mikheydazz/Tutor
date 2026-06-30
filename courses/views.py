@@ -68,20 +68,22 @@ def create_course_view(request):
 def course_detail_view(request, pk):
     course = get_object_or_404(Course, pk=pk)
     
-    # Сортируем уроки по дате публикации (новые первыми)
-    # Если publish_at = None (сразу опубликован), используем created_at
-    lessons = course.lessons.all().order_by('-publish_at', '-created_at')
+    # Проверяем: пользователь либо учитель, либо студент
+    is_teacher = (request.user == course.teacher)
+    is_student = course.students.filter(id=request.user.id).exists()
     
-    if request.user not in course.students:
-
-            return redirect('course_list')
+    if not (is_teacher or is_student):
+        return redirect('course_list')
+    
+    # Сортируем уроки
+    lessons = course.lessons.all().order_by('-publish_at', '-created_at')
     
     return render(
         request,
         'courses/course_detail.html',
         {
             'course': course,
-            'lessons': lessons,  # <-- Передаем отсортированные уроки
+            'lessons': lessons,
         }
     )
 
