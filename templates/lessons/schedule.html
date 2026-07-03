@@ -16,6 +16,8 @@
 
     {% for lesson in upcoming_lessons %}
 
+        {% if request.user in lesson.course.students %}
+
         <div class="col-lg-4 mb-4">
 
             <div class="card h-100">
@@ -45,6 +47,8 @@
             </div>
 
         </div>
+
+        {% endif %}
 
     {% empty %}
 
