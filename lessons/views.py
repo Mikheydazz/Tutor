@@ -125,20 +125,23 @@ def lesson_detail_view(request, pk):
 
 @login_required
 def schedule_view(request):
-    # Получаем все будущие уроки
+
     upcoming_lessons = Lesson.objects.filter(
         publish_at__gt=timezone.now()
     ).order_by('publish_at')
     
-    # Фильтруем только те, где пользователь - студент
     user_courses = request.user.courses.all()  # Курсы, на которые подписан пользователь
     upcoming_lessons = upcoming_lessons.filter(
         course__in=user_courses
     )
-    
-    return render(request, 'schedule.html', {
-        'upcoming_lessons': upcoming_lessons
-    })
+
+    return render(
+        request,
+        'lessons/schedule.html',
+        {
+            'upcoming_lessons': upcoming_lessons
+        }
+    )
     
 @login_required
 def complete_lesson(request, pk):
