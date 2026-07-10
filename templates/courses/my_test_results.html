@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>Результаты тестов</h2>
+
+<table class="table">
+
+<tr>
+
+<th>Курс</th>
+
+<th>Тест</th>
+
+<th>Балл</th>
+
+<th>Дата</th>
+
+</tr>
+
+{% for item in results %}
+
+<tr>
+
+<td>{{ item.test.course.title }}</td>
+
+<td>{{ item.test.title }}</td>
+
+<td>
+
+<span class="badge bg-primary">
+
+{{ item.score }}
+
+</span>
+
+</td>
+
+<td>
+
+{{ item.completed_at|date:"d.m.Y" }}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+{% endblock %}

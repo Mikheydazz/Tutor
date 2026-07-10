@@ -1,9 +1,10 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils import timezone
 
-from .models import Course
+from .models import Course, Test, TestSubmission
 from users.models import User
-from .forms import CourseForm, AddStudentForm
+from .forms import CourseForm, AddStudentForm, TestForm
 
 
 @login_required
@@ -146,4 +147,221 @@ def remove_student_view(request, course_id, student_id):
     return redirect(
         'manage_students',
         pk=course.id
+    )
+
+@login_required
+def course_tests(request, course_id):
+
+    course = get_object_or_404(Course, pk=course_id)
+
+    tests = course.tests.all()
+
+    return render(
+        request,
+        "courses/course_tests.html",
+        {
+            "course": course,
+            "tests": tests,
+        },
+    )
+
+@login_required
+def test_create(request, course_id):
+
+    course = get_object_or_404(Course, pk=course_id)
+
+    if request.user != course.teacher:
+        return redirect("course_detail", pk=course.id)
+
+    form = TestForm(
+        request.POST or None,
+        request.FILES or None,
+    )
+
+    if form.is_valid():
+
+        test = form.save(commit=False)
+        test.course = course
+        test.save()
+
+        return redirect(
+            "course_tests",
+            course_id=course.id,
+        )
+
+    return render(
+        request,
+        "courses/test_form.html",
+        {
+            "form": form,
+            "course": course,
+            "title": "Создать тест",
+        },
+    )
+
+@login_required
+def test_edit(request, pk):
+
+    test = get_object_or_404(Test, pk=pk)
+
+    if request.user != test.course.teacher:
+        return redirect("course_tests", course_id=test.course.id)
+
+    form = TestForm(
+        request.POST or None,
+        request.FILES or None,
+        instance=test,
+    )
+
+    if form.is_valid():
+
+        form.save()
+
+        return redirect(
+            "course_tests",
+            course_id=test.course.id,
+        )
+
+    return render(
+        request,
+        "courses/test_form.html",
+        {
+            "form": form,
+            "course": test.course,
+            "title": "Редактировать тест",
+        },
+    )
+
+@login_required
+def test_delete(request, pk):
+
+    test = get_object_or_404(Test, pk=pk)
+
+    if request.user == test.course.teacher:
+
+        course_id = test.course.id
+
+        test.delete()
+
+        return redirect(
+            "course_tests",
+            course_id=course_id,
+        )
+
+    return redirect("dashboard")
+
+@login_required
+def student_tests(request, course_id):
+
+    course = get_object_or_404(Course, pk=course_id)
+
+    if request.user not in course.students.all():
+        return redirect("dashboard")
+
+    now = timezone.now()
+
+    tests = course.tests.filter(
+        available_from__lte=now
+    ).exclude(
+        available_until__lt=now
+    )
+
+    completed = {
+        s.test_id: s
+        for s in TestSubmission.objects.filter(
+            student=request.user,
+            test__course=course
+        )
+    }
+
+    return render(
+        request,
+        "courses/student_tests.html",
+        {
+            "course": course,
+            "tests": tests,
+            "completed": completed,
+        },
+    )
+    
+@login_required
+def complete_test(request, pk):
+
+    test = get_object_or_404(Test, pk=pk)
+
+    if request.user not in test.course.students.all():
+        return redirect("dashboard")
+
+    submission, created = TestSubmission.objects.get_or_create(
+        test=test,
+        student=request.user
+    )
+
+    submission.completed = True
+    submission.completed_at = timezone.now()
+    submission.save()
+
+    return redirect(
+        "student_tests",
+        course_id=test.course.id
+    )
+
+@login_required
+def test_results(request, course_id):
+
+    course = get_object_or_404(Course, pk=course_id)
+
+    if request.user != course.teacher:
+        return redirect("dashboard")
+
+    submissions = (
+        TestSubmission.objects
+        .filter(test__course=course)
+        .select_related("student", "test")
+        .order_by("test__title", "student__last_name")
+    )
+
+    return render(
+        request,
+        "courses/test_results.html",
+        {
+            "course": course,
+            "submissions": submissions,
+        },
+    )
+
+@login_required
+def edit_test_score(request, pk):
+
+    submission = get_object_or_404(TestSubmission, pk=pk)
+
+    if request.user != submission.test.course.teacher:
+        return redirect("dashboard")
+
+    if request.method == "POST":
+
+        submission.score = request.POST.get("score")
+        submission.save()
+
+    return redirect(
+        "test_results",
+        course_id=submission.test.course.id,
+    )
+    
+@login_required
+def my_test_results(request):
+
+    results = (
+        TestSubmission.objects
+        .filter(student=request.user)
+        .exclude(score="")
+        .select_related("test", "test__course")
+    )
+
+    return render(
+        request,
+        "courses/my_test_results.html",
+        {
+            "results": results,
+        },
     )

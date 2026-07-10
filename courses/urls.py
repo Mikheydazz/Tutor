@@ -33,5 +33,59 @@ urlpatterns = [
         views.remove_student_view,
         name='remove_student'
     ),
+    
+    path(
+        "<int:course_id>/tests/",
+        views.course_tests,
+        name="course_tests",
+    ),
+
+    path(
+        "<int:course_id>/tests/create/",
+        views.test_create,
+        name="test_create",
+    ),
+
+    path(
+        "tests/<int:pk>/edit/",
+        views.test_edit,
+        name="test_edit",
+    ),
+
+    path(
+        "tests/<int:pk>/delete/",
+        views.test_delete,
+        name="test_delete",
+    ),
+    
+    path(
+        "<int:course_id>/student-tests/",
+        views.student_tests,
+        name="student_tests",
+    ),
+
+    path(
+        "tests/<int:pk>/complete/",
+        views.complete_test,
+        name="complete_test",
+    ),
+    
+    path(
+        "<int:course_id>/test-results/",
+        views.test_results,
+        name="test_results",
+    ),
+
+    path(
+        "submission/<int:pk>/score/",
+        views.edit_test_score,
+        name="edit_test_score",
+    ),
+    
+    path(
+        "my-test-results/",
+        views.my_test_results,
+        name="my_test_results",
+    )
 
 ]

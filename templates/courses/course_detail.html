@@ -44,6 +44,19 @@
     
     </a>
 
+    <a class="btn btn-outline-primary"
+    href="{% url 'course_tests' course.id %}">
+        📝 Тесты
+    </a>
+
+    <a
+    href="{% url 'test_results' course.id %}"
+    class="btn btn-outline-success">
+
+    📊 Результаты
+
+    </a>
+
 {% endif %}
 
     <a href="{% url 'course_chat' course.id %}"
@@ -52,6 +65,15 @@
         Чат курса
 
     </a>
+
+    <a href="{% url 'student_tests' course.id %}"
+    class="btn btn-dark mt-3">
+
+        Тесты
+
+    </a>
+
+
 
 
 <div class="card p-4">

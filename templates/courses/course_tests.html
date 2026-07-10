@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Тесты{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2>{{ course.title }}</h2>
+            <h5 class="text-muted">Тесты курса</h5>
+        </div>
+
+        {% if request.user == course.teacher %}
+            <a href="{% url 'test_create' course.id %}"
+               class="btn btn-success">
+                + Создать тест
+            </a>
+        {% endif %}
+
+    </div>
+
+    {% if tests %}
+
+    <div class="row">
+
+        {% for test in tests %}
+
+        <div class="col-lg-4 col-md-6 mb-4">
+
+            <div class="card h-100 shadow-sm">
+
+                {% if test.image %}
+                    <img src="{{ test.image.url }}"
+                         class="card-img-top"
+                         style="height:220px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body">
+
+                    <h5>{{ test.title }}</h5>
+
+                    {% if test.description %}
+                        <p class="text-muted">
+                            {{ test.description|truncatechars:120 }}
+                        </p>
+                    {% endif %}
+
+                    <hr>
+
+                    <small class="text-secondary">
+
+                        Доступен:
+
+                        <br>
+
+                        {{ test.available_from|date:"d.m.Y H:i" }}
+
+                        {% if test.available_until %}
+
+                            <br>
+
+                            до
+
+                            {{ test.available_until|date:"d.m.Y H:i" }}
+
+                        {% endif %}
+
+                    </small>
+
+                    <br><br>
+
+                    {% if test.is_mock_exam %}
+
+                        <span class="badge bg-danger">
+                            Пробный экзамен
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-primary">
+                            Тематический тест
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                {% if request.user == course.teacher %}
+
+                <div class="card-footer d-flex justify-content-between">
+
+                    <a href="{% url 'test_edit' test.id %}"
+                       class="btn btn-warning btn-sm">
+
+                        ✏️ Редактировать
+
+                    </a>
+
+                    <a href="{% url 'test_delete' test.id %}"
+                       class="btn btn-danger btn-sm">
+
+                        🗑 Удалить
+
+                    </a>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+
+            Пока нет ни одного теста.
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

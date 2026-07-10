@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Тесты курса</h2>
+
+    <div class="row">
+
+        {% for test in tests %}
+
+        <!-- <div class="col-md-4 mb-4">
+
+            <div class="card h-100">
+
+                {% if test.image %}
+                <img src="{{ test.image.url }}" class="card-img-top">
+                {% endif %}
+
+                <div class="card-body">
+
+                    <h5>{{ test.title }}</h5>
+
+                    <p>{{ test.description|truncatechars:120 }}</p>
+
+                    {% if test.id in completed %}
+
+                    <div class="alert alert-success">
+
+                        ✔ Выполнено
+
+                    </div>
+
+                    {% else %}
+
+                    <a
+                        href="{{ test.link }}"
+                        target="_blank"
+                        class="btn btn-primary w-100 mb-2">
+
+                        Перейти к тесту
+
+                    </a>
+
+                    <a
+                        href="{% url 'complete_test' test.id %}"
+                        class="btn btn-success w-100">
+
+                        Отметить выполненным
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div> -->
+
+        <div class="col-lg-4 col-md-6 mb-4">
+
+            <div class="card h-100 shadow-sm">
+
+                {% if test.image %}
+                    <img src="{{ test.image.url }}"
+                         class="card-img-top"
+                         style="height:220px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body">
+
+                    <h5>{{ test.title }}</h5>
+
+                    {% if test.description %}
+                        <p class="text-muted">
+                            {{ test.description|truncatechars:120 }}
+                        </p>
+                    {% endif %}
+
+                    <hr>
+
+                    <small class="text-secondary">
+
+                        Доступен:
+
+                        <br>
+
+                        {{ test.available_from|date:"d.m.Y H:i" }}
+
+                        {% if test.available_until %}
+
+                            <br>
+
+                            до
+
+                            {{ test.available_until|date:"d.m.Y H:i" }}
+
+                        {% endif %}
+
+                    </small>
+
+                    <br><br>
+
+                    {% if test.is_mock_exam %}
+
+                        <span class="badge bg-danger">
+                            Пробный экзамен
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-primary">
+                            Тематический тест
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                {% if request.user == course.teacher %}
+
+                <div class="card-footer d-flex justify-content-between">
+
+                    <a href="{% url 'test_edit' test.id %}"
+                       class="btn btn-warning btn-sm">
+
+                        ✏️ Редактировать
+
+                    </a>
+
+                    <a href="{% url 'test_delete' test.id %}"
+                       class="btn btn-danger btn-sm">
+
+                        🗑 Удалить
+
+                    </a>
+
+                </div>
+
+                {% else %}
+
+                {% if test.id in completed %}
+
+                    <div class="alert alert-success">
+
+                        ✔ Выполнено
+
+                    </div>
+
+                    {% else %}
+
+                    <a
+                        href="{{ test.link }}"
+                        target="_blank"
+                        class="btn btn-primary w-100 mb-2">
+
+                        Перейти к тесту
+
+                    </a>
+
+                    <a
+                        href="{% url 'complete_test' test.id %}"
+                        class="btn btn-success w-100">
+
+                        Отметить выполненным
+
+                    </a>
+
+                    {% endif %}
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

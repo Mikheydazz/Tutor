@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>Результаты тестов</h2>
+
+<table class="table table-striped">
+
+<thead>
+
+<tr>
+
+<th>Ученик</th>
+
+<th>Тест</th>
+
+<th>Выполнен</th>
+
+<th>Балл</th>
+
+<th></th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for item in submissions %}
+
+<tr>
+
+<td>
+
+{{ item.student.get_full_name|default:item.student.username }}
+
+</td>
+
+<td>
+
+{{ item.test.title }}
+
+</td>
+
+<td>
+
+{% if item.completed %}
+
+✅
+
+{% else %}
+
+—
+
+{% endif %}
+
+</td>
+
+<td>
+
+<form
+method="post"
+action="{% url 'edit_test_score' item.id %}">
+
+{% csrf_token %}
+
+<div class="input-group">
+
+<input
+type="text"
+name="score"
+value="{{ item.score }}"
+class="form-control">
+
+<button
+class="btn btn-success">
+
+💾
+
+</button>
+
+</div>
+
+</form>
+
+</td>
+
+<td>
+
+{{ item.completed_at|date:"d.m.Y H:i" }}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% endblock %}
