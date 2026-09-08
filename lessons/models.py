@@ -114,8 +114,11 @@ class HomeworkSubmission(models.Model):
         on_delete=models.CASCADE
     )
 
+    # Оставляем для совместимости со старыми работами
     file = models.FileField(
-        upload_to='homeworks/'
+        upload_to='homeworks/',
+        blank=True,
+        null=True
     )
 
     comment = models.TextField(
@@ -134,5 +137,25 @@ class HomeworkSubmission(models.Model):
 
     def __str__(self):
         return f'{self.student} - {self.lesson}'
+
+
+class HomeworkFile(models.Model):
+
+    submission = models.ForeignKey(
+        HomeworkSubmission,
+        on_delete=models.CASCADE,
+        related_name='files'
+    )
+
+    file = models.FileField(
+        upload_to='homeworks/'
+    )
+
+    uploaded_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return self.file.name
     
     

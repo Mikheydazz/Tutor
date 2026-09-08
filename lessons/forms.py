@@ -46,28 +46,16 @@ class HomeworkSubmissionForm(forms.ModelForm):
         model = HomeworkSubmission
 
         fields = (
-            'file',
-            'comment'
+            'comment',
         )
 
         widgets = {
 
             'comment': forms.Textarea(
                 attrs={
-                    'rows':3
+                    'rows': 3,
+                    'class': 'form-control'
                 }
             )
 
         }
-
-    def __init__(self,*args,**kwargs):
-
-        super().__init__(*args,**kwargs)
-
-        for field in self.fields.values():
-
-            field.widget.attrs.update(
-                {
-                    'class':'form-control'
-                }
-            )

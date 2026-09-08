@@ -8,7 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 
 from courses.models import Course
-from .models import Lesson, LessonProgress, HomeworkSubmission
+from .models import Lesson, LessonProgress, HomeworkSubmission, HomeworkFile
 from .forms import LessonForm, HomeworkSubmissionForm
 
 
@@ -59,14 +59,16 @@ def lesson_detail_view(request, pk):
         lesson=lesson,
         is_completed=True
     ).exists()
-    
+
     submission = None
     submission_form = None
 
     # Проверяем: пользователь либо учитель, либо студент
     is_teacher = (request.user == lesson.course.teacher)
-    is_student = lesson.course.students.filter(id=request.user.id).exists()
-    
+    is_student = lesson.course.students.filter(
+        id=request.user.id
+    ).exists()
+
     if not (is_teacher or is_student):
         return redirect('course_list')
 
@@ -81,24 +83,30 @@ def lesson_detail_view(request, pk):
 
             submission_form = HomeworkSubmissionForm()
 
-
             if request.method == "POST":
 
                 submission_form = HomeworkSubmissionForm(
-                    request.POST,
-                    request.FILES
+                    request.POST
                 )
 
-                if submission_form.is_valid():
+                files = request.FILES.getlist('files')
 
-                    hw = submission_form.save(
-                        commit=False
+                if submission_form.is_valid() and files:
+
+                    hw, created = HomeworkSubmission.objects.get_or_create(
+                        lesson=lesson,
+                        student=request.user
                     )
 
-                    hw.lesson = lesson
-                    hw.student = request.user
-
+                    hw.comment = submission_form.cleaned_data['comment']
                     hw.save()
+
+                    for uploaded_file in files:
+
+                        HomeworkFile.objects.create(
+                            submission=hw,
+                            file=uploaded_file
+                        )
 
                     return redirect(
                         'lesson_detail',
@@ -108,7 +116,6 @@ def lesson_detail_view(request, pk):
     if not lesson.is_published():
 
         if request.user != lesson.course.teacher:
-
             return redirect('course_list')
 
     return render(
@@ -117,8 +124,8 @@ def lesson_detail_view(request, pk):
         {
             'lesson': lesson,
             'is_completed': is_completed,
-            'submission':submission,
-            'submission_form':submission_form,
+            'submission': submission,
+            'submission_form': submission_form,
         }
     )
 
