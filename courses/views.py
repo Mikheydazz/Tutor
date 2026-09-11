@@ -2,9 +2,9 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 
-from .models import Course, Test, TestSubmission
+from .models import Course, Test, TestSubmission, CourseFile
 from users.models import User
-from .forms import CourseForm, AddStudentForm, TestForm
+from .forms import CourseForm, AddStudentForm, TestForm, CourseFileForm
 
 
 @login_required
@@ -364,4 +364,101 @@ def my_test_results(request):
         {
             "results": results,
         },
+    )
+    
+@login_required
+def course_files(request, course_id):
+
+    course = get_object_or_404(
+        Course,
+        pk=course_id
+    )
+
+    is_teacher = request.user == course.teacher
+    is_student = course.students.filter(
+        id=request.user.id
+    ).exists()
+
+    if not (is_teacher or is_student):
+        return redirect('course_list')
+
+    files = course.files.all()
+
+    return render(
+        request,
+        'courses/course_files.html',
+        {
+            'course': course,
+            'files': files,
+        }
+    )
+
+
+@login_required
+def course_file_upload(request, course_id):
+
+    course = get_object_or_404(
+        Course,
+        pk=course_id
+    )
+
+    if request.user != course.teacher:
+        return redirect(
+            'course_files',
+            course_id=course.id
+        )
+
+    if request.method == 'POST':
+
+        form = CourseFileForm(
+            request.POST,
+            request.FILES
+        )
+
+        if form.is_valid():
+
+            course_file = form.save(commit=False)
+            course_file.course = course
+            course_file.save()
+
+            return redirect(
+                'course_files',
+                course_id=course.id
+            )
+
+    else:
+        form = CourseFileForm()
+
+    return render(
+        request,
+        'courses/course_file_form.html',
+        {
+            'course': course,
+            'form': form,
+        }
+    )
+
+
+@login_required
+def course_file_delete(request, pk):
+
+    course_file = get_object_or_404(
+        CourseFile,
+        pk=pk
+    )
+
+    course = course_file.course
+
+    if request.user != course.teacher:
+        return redirect(
+            'course_files',
+            course_id=course.id
+        )
+
+    if request.method == 'POST':
+        course_file.delete()
+
+    return redirect(
+        'course_files',
+        course_id=course.id
     )

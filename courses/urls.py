@@ -86,6 +86,24 @@ urlpatterns = [
         "my-test-results/",
         views.my_test_results,
         name="my_test_results",
-    )
+    ),
+    
+    path(
+        '<int:course_id>/files/',
+        views.course_files,
+        name='course_files'
+    ),
+
+    path(
+        '<int:course_id>/files/upload/',
+        views.course_file_upload,
+        name='course_file_upload'
+    ),
+
+    path(
+        'course-file/<int:pk>/delete/',
+        views.course_file_delete,
+        name='course_file_delete'
+    ),
 
 ]

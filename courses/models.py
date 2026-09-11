@@ -174,3 +174,33 @@ class TestSubmission(models.Model):
 
     def __str__(self):
         return f"{self.student} - {self.test}"
+
+
+class CourseFile(models.Model):
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name='files'
+    )
+
+    title = models.CharField(
+        max_length=255,
+        verbose_name='Название файла'
+    )
+
+    file = models.FileField(
+        upload_to='course_files/',
+        verbose_name='Файл'
+    )
+
+    uploaded_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        ordering = ['-uploaded_at']
+        verbose_name = 'Файл курса'
+        verbose_name_plural = 'Файлы курса'
+
+    def __str__(self):
+        return self.title

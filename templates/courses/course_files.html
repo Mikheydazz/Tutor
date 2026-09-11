@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Файлы — {{ course.title }}
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h1>Файлы</h1>
+
+        <p class="text-muted mb-0">
+            {{ course.title }}
+        </p>
+    </div>
+
+    {% if request.user == course.teacher %}
+
+        <a
+            href="{% url 'course_file_upload' course.id %}"
+            class="btn btn-primary">
+
+            + Добавить файл
+
+        </a>
+
+    {% endif %}
+
+</div>
+
+
+<div class="card p-4">
+
+    {% for course_file in files %}
+
+        <div class="border rounded p-3 mb-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h5 class="mb-1">
+                        {{ course_file.title }}
+                    </h5>
+
+                    <small class="text-muted">
+
+                        Загружен:
+                        {{ course_file.uploaded_at|date:"d.m.Y H:i" }}
+
+                    </small>
+
+                </div>
+
+
+                <div>
+
+                    <a
+                        href="{{ course_file.file.url }}"
+                        class="btn btn-success"
+                        download>
+
+                        Скачать
+
+                    </a>
+
+                    {% if request.user == course.teacher %}
+
+                        <form
+                            method="POST"
+                            action="{% url 'course_file_delete' course_file.id %}"
+                            style="display:inline;">
+
+                            {% csrf_token %}
+
+                            <button
+                                type="submit"
+                                class="btn btn-outline-danger"
+                                onclick="return confirm('Удалить этот файл?');">
+
+                                Удалить
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="text-center py-4">
+
+            <h5>Файлов пока нет</h5>
+
+            {% if request.user == course.teacher %}
+
+                <p class="text-muted">
+                    Добавьте первый файл для учеников.
+                </p>
+
+            {% else %}
+
+                <p class="text-muted">
+                    Преподаватель ещё не добавил файлы.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

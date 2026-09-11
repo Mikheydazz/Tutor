@@ -2,7 +2,7 @@ from django import forms
 
 from .models import Course
 from users.models import User
-from .models import Test
+from .models import Test, CourseFile
 
 class CourseForm(forms.ModelForm):
 
@@ -92,3 +92,23 @@ class TestForm(forms.ModelForm):
 
             if self.instance.available_until:
                 self.initial["available_until"] = self.instance.available_until.strftime("%Y-%m-%dT%H:%M")
+                
+class CourseFileForm(forms.ModelForm):
+
+    class Meta:
+        model = CourseFile
+        fields = ('title', 'file')
+
+        widgets = {
+            'title': forms.TextInput(
+                attrs={
+                    'class': 'form-control',
+                    'placeholder': 'Например: Материалы к уроку 1'
+                }
+            ),
+            'file': forms.ClearableFileInput(
+                attrs={
+                    'class': 'form-control'
+                }
+            )
+        }

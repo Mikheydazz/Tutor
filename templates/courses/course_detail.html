@@ -44,18 +44,19 @@
     
     </a>
 
-    <a class="btn btn-outline-primary"
+    <a class="btn btn-outline-primary mt-3"
     href="{% url 'course_tests' course.id %}">
         📝 Тесты
     </a>
 
     <a
     href="{% url 'test_results' course.id %}"
-    class="btn btn-outline-success">
+    class="btn btn-outline-success mt-3">
 
     📊 Результаты
 
     </a>
+
 
 {% endif %}
 
@@ -70,6 +71,14 @@
     class="btn btn-dark mt-3">
 
         Тесты
+
+    </a>
+
+    <a
+        href="{% url 'course_files' course.id %}"
+        class="btn btn-outline-primary mt-3">
+
+    📁 Файлы
 
     </a>
 
