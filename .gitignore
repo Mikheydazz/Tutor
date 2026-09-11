@@ -1,7 +1,27 @@
-venv/
+# Python
 __pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django
 db.sqlite3
-media/
+db.sqlite3-journal
+*.log
+local_settings.py
+
+# Static & Media
 staticfiles/
+media/
+/static/
+
+# Environment
 .env
-Tutor.zip
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
